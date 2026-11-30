@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kombinatorika Lab — Automated Verification Suite</title>
+  <style>
+    body { font-family: ui-monospace, monospace; background: #f6f5f0; color: #18181b; padding: 24px; max-width: 900px; margin: 0 auto; }
+    .pass { color: #15803d; font-weight: 700; }
+    .fail { color: #b91c1c; font-weight: 700; }
+    pre { background: #fff; border: 1px solid #e2e0d8; border-radius: 10px; padding: 16px; line-height: 1.5; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Automated Engine &amp; Generator Test Suite</h1>
+  <div id="status">Running tests...</div>
+  <pre id="log"></pre>
+
+  <script type="module">
+    import {
+      factorial, nPr, nCr, multinomial, fibonacci,
+      computeMSTKruskal, hasCycle, isGraphConnected
+    } from "../js/engine/mathUtils.js";
+    import { GENERATORS_BY_TOPIC } from "../js/engine/generators.js";
+    import { STATIC_BANK } from "../js/data/staticBank.js";
+    import { buildQuizSet } from "../js/engine/questionFactory.js";
+
+    const logs = [];
+    let passed = 0;
+    let failed = 0;
+
+    function assert(cond, msg) {
+      if (cond) {
+        passed += 1;
+        logs.push(`PASS: ${msg}`);
+      } else {
+        failed += 1;
+        logs.push(`FAIL: ${msg}`);
+      }
+    }
+
+    // 1. Math & Graph Solver Tests
+    assert(factorial(0) === 1 && factorial(5) === 120, "factorial(0)=1, factorial(5)=120");
+    assert(nPr(10, 3) === 720, "nPr(10, 3) = 720");
+    assert(nCr(30, 3) === 4060, "nCr(30, 3) = 4060");
+    assert(multinomial([3, 2, 1, 1]) === 420, "multinomial(SUCCESS: 3,2,1,1) = 420");
+    assert(fibonacci(11) === 89, "fibonacci(11) = 89 (10-qavat zinapoya)");
+
+    // Kruskal MST check on TIU Lecture 11 reference graph (expected W = 8)
+    const refEdges = [
+      { id: "ab", u: 0, v: 1, w: 2 },
+      { id: "bc", u: 1, v: 2, w: 1 },
+      { id: "ac", u: 0, v: 2, w: 4 },
+      { id: "bd", u: 1, v: 3, w: 5 },
+      { id: "ce", u: 2, v: 4, w: 3 },
+      { id: "be", u: 1, v: 4, w: 6 },
+      { id: "de", u: 3, v: 4, w: 2 }
+    ];
+    const mst = computeMSTKruskal(5, refEdges);
+    assert(mst.totalWeight === 8 && mst.mstEdges.length === 4 && mst.isSpanning, "Kruskal MST on Lecture 11 graph = 8");
+    assert(hasCycle(3, [{ u: 0, v: 1 }, { u: 1, v: 2 }, { u: 2, v: 0 }]) === true, "hasCycle detects triangle");
+    assert(hasCycle(3, [{ u: 0, v: 1 }, { u: 1, v: 2 }]) === false, "hasCycle false for path tree");
+    assert(isGraphConnected(4, [{ u: 0, v: 1 }, { u: 2, v: 3 }]) === false, "isGraphConnected detects disconnected forest");
+
+    // 2. All 33 Procedural Generators across 11 topics (660 stress runs)
+    let totalGenerated = 0;
+    let genErrors = 0;
+    for (let t = 1; t <= 11; t += 1) {
+      const gens = GENERATORS_BY_TOPIC[t];
+      assert(Array.isArray(gens) && gens.length === 3, `Topic ${t} has 3 procedural generators`);
+      for (const fn of gens) {
+        for (let iter = 0; iter < 20; iter += 1) {
+          totalGenerated += 1;
+          const q = fn();
+          const uniqueOpts = new Set(q.options);
+          const valid = q
+            && q.topicId === t
+            && typeof q.signature === "string" && q.signature.length > 3
+            && typeof q.prompt === "string" && q.prompt.length > 10
+            && Array.isArray(q.options) && q.options.length === 4 && uniqueOpts.size === 4
+            && q.correctIndex >= 0 && q.correctIndex < 4
+            && typeof q.explanation === "string" && q.explanation.length > 5;
+          if (!valid) {
+            genErrors += 1;
+            logs.push(`  DETAIL FAIL: topic=${t}, sig=${q && q.signature}, opts=${q && q.options && q.options.length}, unique=${uniqueOpts.size}`);
+          }
+        }
+      }
+    }
+    assert(genErrors === 0, `All ${totalGenerated} procedural questions passed integrity checks (errors=${genErrors})`);
+
+    // 3. Static Conceptual Bank checks
+    const staticSigs = new Set(STATIC_BANK.map((q) => q.signature));
+    assert(STATIC_BANK.length === 33 && staticSigs.size === 33, "Static bank has 33 unique questions");
+    const staticTopics = new Set(STATIC_BANK.map((q) => q.topicId));
+    assert(staticTopics.size === 11, "Static bank covers all 11 topics");
+
+    // 4. Non-repeating quiz generation & cross-session freshness
+    const quiz1 = buildQuizSet({ count: 22 });
+    const sigs1 = new Set(quiz1.map((q) => q.signature));
+    const topics1 = new Set(quiz1.map((q) => q.topicId));
+    assert(quiz1.length === 22 && sigs1.size === 22, "22-question quiz has 100% unique signatures");
+    assert(topics1.size === 11, "22-question quiz covers all 11 topics");
+
+    const quiz2 = buildQuizSet({ count: 15, recentSignatures: [...sigs1] });
+    const sigs2 = new Set(quiz2.map((q) => q.signature));
+    const overlap = [...sigs2].filter((s) => sigs1.has(s)).length;
+    assert(sigs2.size === 15 && overlap === 0, `Consecutive 15-question quiz has 0 overlap with previous 22-question quiz (overlap=${overlap})`);
+
+    const statusEl = document.getElementById("status");
+    statusEl.innerHTML = failed === 0
+      ? `<span class="pass">ALL TESTS PASSED (${passed}/${passed + failed})</span>`
+      : `<span class="fail">TESTS FAILED (${passed} passed, ${failed} failed)</span>`;
+    document.getElementById("log").textContent = logs.join("\n");
+    window.__TEST_RESULT__ = { passed, failed, logs };
+  </script>
+</body>
+</html>
