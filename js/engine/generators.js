@@ -697,13 +697,14 @@ function genT9Chromatic() {
 }
 
 function genT9IncidenceSize() {
-  const v = randInt(4, 12);
-  const e = randInt(v, v + 10);
+  const v = randInt(4, 11);
+  const e = randInt(v + 1, v + 10);
   const correct = `${v} × ${e} (satrlar: V, ustunlar: E)`;
   const { options, correctIndex } = buildTextOptions(correct, [
     `${v} × ${v} (kvadrat matritsa)`,
     `${e} × ${e} (kvadrat matritsa)`,
-    `${e} × ${v} (satrlar: E, ustunlar: V)`
+    `${e} × ${v} (satrlar: E, ustunlar: V)`,
+    `${v + 1} × ${e} (satrlar: V+1, ustunlar: E)`
   ]);
   return {
     signature: `t9_inc_${v}_${e}`,

@@ -267,8 +267,8 @@
 /* Structured Grids */
 .split-hero {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: var(--sp-6);
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--sp-5);
   margin-bottom: var(--sp-8);
 }
 
@@ -296,7 +296,7 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 980px) {
+@media (max-width: 1120px) {
   .split-hero {
     grid-template-columns: 1fr;
   }

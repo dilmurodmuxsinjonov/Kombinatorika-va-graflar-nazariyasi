@@ -135,6 +135,16 @@
   transform: scale(0.96);
 }
 
+.icon-btn.mobile-only {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .icon-btn.mobile-only {
+    display: inline-flex;
+  }
+}
+
 /* Inputs & Form Controls */
 .field-group {
   display: flex;
@@ -521,19 +531,26 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
+  gap: var(--sp-2);
+  padding: 10px 14px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   margin-bottom: var(--sp-4);
 }
 
+.game-hud .btn {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
 .hud-metrics {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
 }
 
 .hud-stat {

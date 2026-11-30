@@ -79,7 +79,10 @@
             && Array.isArray(q.options) && q.options.length === 4 && uniqueOpts.size === 4
             && q.correctIndex >= 0 && q.correctIndex < 4
             && typeof q.explanation === "string" && q.explanation.length > 5;
-          if (!valid) genErrors += 1;
+          if (!valid) {
+            genErrors += 1;
+            logs.push(`  DETAIL FAIL: topic=${t}, sig=${q && q.signature}, opts=${q && q.options && q.options.length}, unique=${uniqueOpts.size}`);
+          }
         }
       }
     }
