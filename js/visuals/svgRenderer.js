@@ -1,0 +1,118 @@
+/**
+ * Lightweight, crisp inline SVG visual generators for quiz questions.
+ * All visuals match the Warm Tactile Academic palette (#0F766E accent, #18181B ink).
+ */
+
+export function renderVennSVG({ labelA = "A", labelB = "B", onlyA = "", both = "", onlyB = "", highlight = "none" }) {
+  const fillA = (highlight === "union" || highlight === "diff" || highlight === "symdiff") ? "#CCFBF1" : "rgba(15,118,110,0.06)";
+  const fillB = (highlight === "union" || highlight === "symdiff") ? "#CCFBF1" : "rgba(24,24,27,0.04)";
+  const interFill = (highlight === "inter" || highlight === "union") ? "#99F6E4" : "#FFFFFF";
+
+  return `
+    <svg width="340" height="170" viewBox="0 0 340 170" role="img" aria-label="Venn diagrammasi: ${labelA} va ${labelB}">
+      <defs>
+        <clipPath id="venn-clip-a"><circle cx="128" cy="88" r="60"/></clipPath>
+      </defs>
+      <rect x="6" y="6" width="328" height="158" rx="10" fill="#FFFFFF" stroke="#E2E0D8" stroke-width="1.5"/>
+      <circle cx="128" cy="88" r="60" fill="${fillA}" stroke="#0F766E" stroke-width="2.2"/>
+      <circle cx="212" cy="88" r="60" fill="${fillB}" stroke="#334155" stroke-width="2.2"/>
+      <circle cx="212" cy="88" r="60" fill="${interFill}" clip-path="url(#venn-clip-a)" opacity="0.88"/>
+      <circle cx="128" cy="88" r="60" fill="none" stroke="#0F766E" stroke-width="2.2"/>
+      <circle cx="212" cy="88" r="60" fill="none" stroke="#334155" stroke-width="2.2"/>
+      <text x="86" y="26" font-size="13" font-weight="700" fill="#0F766E" text-anchor="middle">${labelA}</text>
+      <text x="254" y="26" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">${labelB}</text>
+      <text x="98" y="92" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#18181B" text-anchor="middle">${onlyA}</text>
+      <text x="170" y="92" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">${both}</text>
+      <text x="242" y="92" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#18181B" text-anchor="middle">${onlyB}</text>
+    </svg>
+  `;
+}
+
+export function renderGridSVG(cols, rows) {
+  const cell = 38;
+  const padX = 48;
+  const padY = 28;
+  const w = cols * cell + padX * 2;
+  const h = rows * cell + padY * 2;
+  let lines = "";
+  for (let c = 0; c <= cols; c += 1) {
+    const x = padX + c * cell;
+    lines += `<line x1="${x}" y1="${padY}" x2="${x}" y2="${padY + rows * cell}" stroke="#CBD5E1" stroke-width="1.6"/>`;
+  }
+  for (let r = 0; r <= rows; r += 1) {
+    const y = padY + r * cell;
+    lines += `<line x1="${padX}" y1="${y}" x2="${padX + cols * cell}" y2="${y}" stroke="#CBD5E1" stroke-width="1.6"/>`;
+  }
+  const startX = padX;
+  const startY = padY + rows * cell;
+  const endX = padX + cols * cell;
+  const endY = padY;
+
+  return `
+    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Panjara: (0,0) dan (${cols},${rows}) gacha">
+      ${lines}
+      <circle cx="${startX}" cy="${startY}" r="7" fill="#0F766E"/>
+      <text x="${startX - 8}" y="${startY + 18}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">(0,0)</text>
+      <circle cx="${endX}" cy="${endY}" r="7" fill="#B45309"/>
+      <text x="${endX + 4}" y="${endY - 11}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">(${cols},${rows})</text>
+    </svg>
+  `;
+}
+
+export function renderWeightedGraphSVG({ nodes, edges, highlightIds = [] }) {
+  const hlSet = new Set(highlightIds);
+  let edgeSvg = "";
+  for (const e of edges) {
+    const n1 = nodes[e.u];
+    const n2 = nodes[e.v];
+    const isHl = hlSet.has(e.id);
+    const stroke = isHl ? "#0F766E" : "#94A3B8";
+    const sw = isHl ? 3.5 : 2;
+    const mx = (n1.x + n2.x) / 2;
+    const my = (n1.y + n2.y) / 2;
+    edgeSvg += `
+      <line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
+      ${e.w !== undefined ? `
+        <rect x="${mx - 12}" y="${my - 10}" width="24" height="20" rx="5" fill="#FFFFFF" stroke="${isHl ? "#0F766E" : "#E2E0D8"}" stroke-width="1.2"/>
+        <text x="${mx}" y="${my + 4}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${isHl ? "#0F766E" : "#18181B"}" text-anchor="middle">${e.w}</text>
+      ` : ""}
+    `;
+  }
+
+  let nodeSvg = "";
+  for (const n of nodes) {
+    nodeSvg += `
+      <circle cx="${n.x}" cy="${n.y}" r="18" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.4"/>
+      <text x="${n.x}" y="${n.y + 4}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#18181B" text-anchor="middle">${n.label}</text>
+    `;
+  }
+
+  return `
+    <svg width="360" height="200" viewBox="0 0 360 200" role="img" aria-label="Graf sxemasi">
+      ${edgeSvg}
+      ${nodeSvg}
+    </svg>
+  `;
+}
+
+export function renderDegreeRowSVG(degrees) {
+  const spacing = 54;
+  const w = Math.max(240, degrees.length * spacing + 40);
+  let items = "";
+  degrees.forEach((deg, idx) => {
+    const cx = 34 + idx * spacing;
+    const isOdd = deg % 2 === 1;
+    const stroke = isOdd ? "#B91C1C" : "#0F766E";
+    const fill = isOdd ? "#FEF2F2" : "#E6F4F1";
+    items += `
+      <circle cx="${cx}" cy="44" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+      <text x="${cx}" y="48" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="${stroke}" text-anchor="middle">${deg}</text>
+      <text x="${cx}" y="78" font-family="JetBrains Mono, monospace" font-size="10" fill="#71717A" text-anchor="middle">v${idx + 1}</text>
+    `;
+  });
+  return `
+    <svg width="${w}" height="90" viewBox="0 0 ${w} 90" role="img" aria-label="Tugun darajalari: ${degrees.join(", ")}">
+      ${items}
+    </svg>
+  `;
+}
