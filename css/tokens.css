@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Warm Tactile Academic Design Tokens (Anti-Slop Calibrated System)
+   Single high-contrast accent (#0F766E) + Warm Archival Paper Surfaces
+   ========================================================================== */
+:root {
+  /* Surfaces */
+  --bg-canvas: #f6f5f0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efede6;
+  --bg-muted: #e7e4db;
+
+  /* Hairline Borders */
+  --border-subtle: #e2e0d8;
+  --border-strong: #cbc7bc;
+
+  /* Ink Hierarchy (Never pure #000000) */
+  --ink-primary: #18181b;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+
+  /* Singular Brand Accent: Deep Precision Emerald-Teal */
+  --accent: #0f766e;
+  --accent-hover: #0d645d;
+  --accent-soft: #e6f4f1;
+  --accent-border: #99d5cb;
+  --accent-fg: #ffffff;
+
+  /* Semantic Status States Only */
+  --ok: #15803d;
+  --ok-soft: #e8f8ee;
+  --ok-border: #86efac;
+
+  --err: #b91c1c;
+  --err-soft: #fef2f2;
+  --err-border: #fca5a5;
+
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --warn-border: #fcd34d;
+
+  /* Typography (Max 2 families, NO Inter) */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Strict 8-pt Spatial Rhythm */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Nested Corner Radii: R_inner = max(0, R_outer - pad) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Tinted Subtle Elevation */
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-md: 0 6px 20px -6px rgba(24, 24, 27, 0.08), 0 1px 3px rgba(24, 24, 27, 0.04);
+
+  /* Snappy Ease-Out Motion (< 200ms) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 90ms;
+  --dur-std: 150ms;
+
+  /* Shell Metrics */
+  --sidebar-w: 256px;
+  --header-h: 56px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+}
+
+h1, h2, h3, h4, p, ul, ol {
+  margin: 0;
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

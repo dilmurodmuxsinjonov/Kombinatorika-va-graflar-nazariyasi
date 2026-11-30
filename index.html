@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kombinatorika va Graflar — Interaktiv Test va O‘yinlar</title>
+  <meta name="description" content="Kombinatorika va graflar nazariyasi fanining 11 ta mavzusi bo‘yicha dinamik savollar generatori, adaptiv test va interaktiv graf o‘yinlari." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile top header -->
+    <header class="mobile-header">
+      <button type="button" id="mobile-menu-btn" class="icon-btn" aria-label="Menyuni ochish" aria-expanded="false">
+        <span id="mobile-menu-icon"></span>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-mark-sm" id="mobile-brand-icon" aria-hidden="true"></span>
+        <span class="mobile-brand-name">Kombinatorika Lab</span>
+      </div>
+      <div class="mobile-streak" id="mobile-xp-pill" title="Yig‘ilgan tajriba balli">0 XP</div>
+    </header>
+
+    <!-- Backdrop for mobile drawer -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Primary Sidebar Rail -->
+    <aside id="sidebar" class="sidebar" aria-label="Asosiy navigatsiya">
+      <div class="sidebar-top">
+        <a href="#home" class="brand-block" data-nav="home">
+          <div class="brand-mark" id="sidebar-brand-icon" aria-hidden="true"></div>
+          <div class="brand-text">
+            <span class="brand-title">Kombinatorika Lab</span>
+            <span class="brand-sub">11 mavzu • Test &amp; O‘yinlar</span>
+          </div>
+        </a>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Menyuni yopish">
+          <span id="sidebar-close-icon"></span>
+        </button>
+      </div>
+
+      <nav class="nav-list" id="main-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="profile-summary" id="sidebar-summary">
+          <div class="summary-row">
+            <span class="summary-label">Yechilgan savollar</span>
+            <span class="summary-val mono" id="sb-solved">0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">O‘rtacha aniqlik</span>
+            <span class="summary-val mono" id="sb-accuracy">0%</span>
+          </div>
+          <div class="summary-bar" aria-hidden="true">
+            <div class="summary-bar-fill" id="sb-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="main-viewport" id="main-content" tabindex="-1">
+      <div class="content-container" id="view-root"></div>
+    </main>
+  </div>
+
+  <!-- Live toast feedback region -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
