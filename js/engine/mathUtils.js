@@ -208,3 +208,162 @@ export function isGraphConnected(numNodes, edges) {
   }
   return true;
 }
+
+/**
+ * Builds deterministic sorted adjacency lists (neighbors ascending by target id).
+ */
+function buildAdjacency(numNodes, edges, directed = false) {
+  const adj = Array.from({ length: numNodes }, () => []);
+  for (const e of edges) {
+    const w = e.w ?? 1;
+    adj[e.u].push({ to: e.v, w });
+    if (!directed) {
+      adj[e.v].push({ to: e.u, w });
+    }
+  }
+  for (const list of adj) {
+    list.sort((a, b) => a.to - b.to);
+  }
+  return adj;
+}
+
+/**
+ * Breadth-First Search (FIFO) from startNode with deterministic neighbor order.
+ * Also counts shortest paths sigma[v] and detects same-level edges (bipartite test).
+ */
+export function computeBFSDistances(numNodes, edges, startNode = 0, directed = false) {
+  const adj = buildAdjacency(numNodes, edges, directed);
+  const dist = new Array(numNodes).fill(Infinity);
+  const parent = new Array(numNodes).fill(-1);
+  const sigma = new Array(numNodes).fill(0);
+  const order = [];
+
+  dist[startNode] = 0;
+  sigma[startNode] = 1;
+  const queue = [startNode];
+  let head = 0;
+
+  while (head < queue.length) {
+    const u = queue[head];
+    head += 1;
+    order.push(u);
+    for (const { to: v } of adj[u]) {
+      if (dist[v] === Infinity) {
+        dist[v] = dist[u] + 1;
+        parent[v] = u;
+        sigma[v] = sigma[u];
+        queue.push(v);
+      } else if (dist[v] === dist[u] + 1) {
+        sigma[v] += sigma[u];
+      }
+    }
+  }
+
+  let hasSameLevelEdge = false;
+  if (!directed) {
+    for (const e of edges) {
+      if (dist[e.u] !== Infinity && dist[e.u] === dist[e.v]) {
+        hasSameLevelEdge = true;
+        break;
+      }
+    }
+  }
+
+  return { dist, parent, sigma, order, isBipartiteComponent: !hasSameLevelEdge };
+}
+
+/**
+ * Recursive Depth-First Search from startNode returning entry d[], exit f[], and order.
+ */
+export function computeDFSTraversal(numNodes, edges, startNode = 0, directed = false) {
+  const adj = buildAdjacency(numNodes, edges, directed);
+  const color = new Array(numNodes).fill(0); // 0=white, 1=gray, 2=black
+  const entry = new Array(numNodes).fill(0);
+  const exit = new Array(numNodes).fill(0);
+  const order = [];
+  let time = 0;
+  let backEdges = 0;
+
+  function visit(u) {
+    time += 1;
+    entry[u] = time;
+    color[u] = 1;
+    order.push(u);
+    for (const { to: v } of adj[u]) {
+      if (color[v] === 0) {
+        visit(v);
+      } else if (color[v] === 1) {
+        backEdges += 1;
+      }
+    }
+    color[u] = 2;
+    time += 1;
+    exit[u] = time;
+  }
+
+  visit(startNode);
+  for (let i = 0; i < numNodes; i += 1) {
+    if (color[i] === 0) visit(i);
+  }
+
+  return { entry, exit, order, backEdges };
+}
+
+/**
+ * Computes unweighted all-pairs distances, eccentricities, radius, diameter, and centers.
+ */
+export function computeMetricStats(numNodes, edges) {
+  const eccentricities = [];
+  for (let u = 0; u < numNodes; u += 1) {
+    const { dist } = computeBFSDistances(numNodes, edges, u, false);
+    let maxD = 0;
+    for (const d of dist) {
+      if (d !== Infinity && d > maxD) maxD = d;
+    }
+    eccentricities.push(maxD);
+  }
+  const radius = Math.min(...eccentricities);
+  const diameter = Math.max(...eccentricities);
+  const centerIndices = [];
+  eccentricities.forEach((e, idx) => {
+    if (e === radius) centerIndices.push(idx);
+  });
+  return { eccentricities, radius, diameter, centerIndices };
+}
+
+/**
+ * Exact Dijkstra solver for non-negative edge weights (tie-breaking by lowest node id).
+ */
+export function computeDijkstra(numNodes, edges, startNode = 0, directed = false) {
+  const adj = buildAdjacency(numNodes, edges, directed);
+  const dist = new Array(numNodes).fill(Infinity);
+  const parent = new Array(numNodes).fill(-1);
+  const inCloud = new Array(numNodes).fill(false);
+  const cloudOrder = [];
+
+  dist[startNode] = 0;
+
+  for (let step = 0; step < numNodes; step += 1) {
+    let u = -1;
+    let best = Infinity;
+    for (let i = 0; i < numNodes; i += 1) {
+      if (!inCloud[i] && dist[i] < best) {
+        best = dist[i];
+        u = i;
+      }
+    }
+    if (u === -1 || best === Infinity) break;
+
+    inCloud[u] = true;
+    cloudOrder.push(u);
+
+    for (const { to: v, w } of adj[u]) {
+      if (!inCloud[v] && dist[u] + w < dist[v]) {
+        dist[v] = dist[u] + w;
+        parent[v] = u;
+      }
+    }
+  }
+
+  return { dist, parent, cloudOrder };
+}

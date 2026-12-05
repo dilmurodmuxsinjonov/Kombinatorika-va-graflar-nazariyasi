@@ -1,24 +1,27 @@
 /**
  * Deduplicating Dual-Layer Question Factory.
- * Combines 33 parametric procedural generators + 33 curated conceptual questions
+ * Combines 45 parametric procedural generators + 45 curated conceptual questions
  * while enforcing strict signature-based anti-repetition both within a session
  * and across consecutive sessions.
  */
+import { TOPICS } from "../data/topics.js";
 import { GENERATORS_BY_TOPIC } from "./generators.js";
 import { STATIC_BANK } from "../data/staticBank.js";
 import { pick, shuffle } from "./mathUtils.js";
+
+const ALL_TOPIC_IDS = TOPICS.map((t) => t.id);
 
 /**
  * Generates a single non-repeating question from the requested topics and difficulty.
  */
 export function generateUniqueQuestion({
-  topicIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  topicIds = ALL_TOPIC_IDS,
   difficulty = "all",
   sessionSeen = new Set(),
   recentSeen = new Set(),
   preferProcedural = 0.72
 } = {}) {
-  const activeTopics = topicIds.length > 0 ? topicIds : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const activeTopics = topicIds.length > 0 ? topicIds : ALL_TOPIC_IDS;
   const staticPool = STATIC_BANK.filter(
     (q) => activeTopics.includes(q.topicId) && (difficulty === "all" || q.difficulty === difficulty)
   );
@@ -69,14 +72,14 @@ export function generateUniqueQuestion({
  * Builds a complete balanced, non-repeating quiz set covering selected topics evenly.
  */
 export function buildQuizSet({
-  topicIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  topicIds = ALL_TOPIC_IDS,
   count = 10,
   difficulty = "all",
   recentSignatures = []
 } = {}) {
   const sessionSeen = new Set();
   const recentSeen = new Set(recentSignatures);
-  const shuffledTopics = shuffle(topicIds.length > 0 ? topicIds : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  const shuffledTopics = shuffle(topicIds.length > 0 ? topicIds : ALL_TOPIC_IDS);
   const questions = [];
 
   for (let i = 0; i < count; i += 1) {

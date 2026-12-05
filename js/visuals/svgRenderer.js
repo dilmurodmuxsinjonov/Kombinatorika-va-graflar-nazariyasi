@@ -59,19 +59,61 @@ export function renderGridSVG(cols, rows) {
   `;
 }
 
-export function renderWeightedGraphSVG({ nodes, edges, highlightIds = [] }) {
+function buildArrowPolygon(x1, y1, x2, y2, nodeRadius, color) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 1) return "";
+  const ux = dx / len;
+  const uy = dy / len;
+  const tipX = x2 - ux * (nodeRadius + 2);
+  const tipY = y2 - uy * (nodeRadius + 2);
+  const baseX = tipX - ux * 9;
+  const baseY = tipY - uy * 9;
+  const px = -uy * 4.2;
+  const py = ux * 4.2;
+  const pts = `${tipX.toFixed(1)},${tipY.toFixed(1)} ${(baseX + px).toFixed(1)},${(baseY + py).toFixed(1)} ${(baseX - px).toFixed(1)},${(baseY - py).toFixed(1)}`;
+  return `<polygon points="${pts}" fill="${color}"/>`;
+}
+
+export function renderWeightedGraphSVG({
+  nodes,
+  edges,
+  highlightIds = [],
+  directed = false,
+  highlightNodes = [],
+  subLabels = {},
+}) {
   const hlSet = new Set(highlightIds);
+  const hlNodeSet = new Set(highlightNodes);
+  const edgeKeys = new Set(edges.map((e) => `${e.u}->${e.v}`));
   let edgeSvg = "";
+
   for (const e of edges) {
     const n1 = nodes[e.u];
     const n2 = nodes[e.v];
     const isHl = hlSet.has(e.id);
     const stroke = isHl ? "#0F766E" : "#94A3B8";
-    const sw = isHl ? 3.5 : 2;
-    const mx = (n1.x + n2.x) / 2;
-    const my = (n1.y + n2.y) / 2;
+    const sw = isHl ? 3.2 : 2;
+
+    // Offset reciprocal directed edges slightly so u->v and v->u remain visually distinct
+    const hasReverse = directed && edgeKeys.has(`${e.v}->${e.u}`);
+    const dx = n2.x - n1.x;
+    const dy = n2.y - n1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ox = hasReverse ? (-dy / len) * 6 : 0;
+    const oy = hasReverse ? (dx / len) * 6 : 0;
+
+    const x1 = n1.x + ox;
+    const y1 = n1.y + oy;
+    const x2 = n2.x + ox;
+    const y2 = n2.y + oy;
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+
     edgeSvg += `
-      <line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
+      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
+      ${directed ? buildArrowPolygon(x1, y1, x2, y2, 18, isHl ? "#0F766E" : "#64748B") : ""}
       ${e.w !== undefined ? `
         <rect x="${mx - 12}" y="${my - 10}" width="24" height="20" rx="5" fill="#FFFFFF" stroke="${isHl ? "#0F766E" : "#E2E0D8"}" stroke-width="1.2"/>
         <text x="${mx}" y="${my + 4}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${isHl ? "#0F766E" : "#18181B"}" text-anchor="middle">${e.w}</text>
@@ -80,15 +122,18 @@ export function renderWeightedGraphSVG({ nodes, edges, highlightIds = [] }) {
   }
 
   let nodeSvg = "";
-  for (const n of nodes) {
+  nodes.forEach((n, idx) => {
+    const isHl = hlNodeSet.has(idx);
+    const sub = subLabels[idx];
     nodeSvg += `
-      <circle cx="${n.x}" cy="${n.y}" r="18" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.4"/>
+      <circle cx="${n.x}" cy="${n.y}" r="18" fill="${isHl ? "#E6F4F1" : "#FFFFFF"}" stroke="${isHl ? "#B45309" : "#0F766E"}" stroke-width="${isHl ? "2.8" : "2.4"}"/>
       <text x="${n.x}" y="${n.y + 4}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#18181B" text-anchor="middle">${n.label}</text>
+      ${sub ? `<text x="${n.x}" y="${n.y - 22}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#B45309" text-anchor="middle">${sub}</text>` : ""}
     `;
-  }
+  });
 
   return `
-    <svg width="360" height="200" viewBox="0 0 360 200" role="img" aria-label="Graf sxemasi">
+    <svg width="360" height="200" viewBox="0 0 360 200" role="img" aria-label="${directed ? "Yo‘naltirilgan graf sxemasi" : "Graf sxemasi"}">
       ${edgeSvg}
       ${nodeSvg}
     </svg>
