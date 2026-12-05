@@ -3,13 +3,15 @@
  * and cross-session question anti-repetition history.
  * Starts cleanly at 0 (zero fake vanity metrics).
  */
+import { TOPICS } from "../data/topics.js";
+
 const STORAGE_KEY = "kombinatorika_lab_state_v1";
-const MAX_RECENT_SIGNATURES = 140;
+const MAX_RECENT_SIGNATURES = 180;
 
 function createDefaultState() {
   const topicStats = {};
-  for (let id = 1; id <= 11; id += 1) {
-    topicStats[id] = { solved: 0, correct: 0 };
+  for (const t of TOPICS) {
+    topicStats[t.id] = { solved: 0, correct: 0 };
   }
   return {
     xp: 0,

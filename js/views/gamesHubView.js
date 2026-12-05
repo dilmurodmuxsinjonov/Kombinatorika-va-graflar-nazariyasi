@@ -2,9 +2,10 @@
  * Games Hub View: Hosts all 4 interactive games with clean lifecycle teardown.
  */
 import { mountBlitzGame } from "../games/blitzGame.js";
-import { mountFormulaMatchGame } from "../games/formulaMatchGame.js";
+import { mountFormulaMatchGame, MATCH_POOL } from "../games/formulaMatchGame.js";
 import { mountEulerPathGame } from "../games/eulerPathGame.js";
 import { mountMstBuilderGame } from "../games/mstBuilderGame.js";
+import { TOPICS } from "../data/topics.js";
 import { icon } from "../icons.js";
 
 const GAMES_META = [
@@ -12,7 +13,7 @@ const GAMES_META = [
     id: "blitz",
     iconName: "bolt",
     title: "Tezkor Blitz (60 soniya)",
-    topics: "1–11-mavzular",
+    topics: `1–${TOPICS.length}-mavzular`,
     desc: "60 soniya ichida maksimal ball to‘plang. Har 3 ta ketma-ket to‘g‘ri javob kombo ko‘paytirgichini (x4 gacha) oshiradi. Savollar dinamik generatsiya qilinadi.",
     stat: (r) => (r.blitzBestScore > 0 ? `Rekord: ${r.blitzBestScore} ball (seriya: ${r.blitzBestStreak})` : "Hali o‘ynalmagan")
   },
@@ -21,7 +22,7 @@ const GAMES_META = [
     iconName: "link",
     title: "Formula Ovchisi",
     topics: "Barcha formulalar",
-    desc: "Har partiyada 18 talik bazadan 6 ta tasodifiy masala sharti va formulalar tanlanadi. Ularni eng qisqa vaqtda to‘g‘ri juftlang.",
+    desc: `Har partiyada ${MATCH_POOL.length} talik bazadan 6 ta tasodifiy masala sharti va formulalar tanlanadi. Ularni eng qisqa vaqtda to‘g‘ri juftlang.`,
     stat: (r) => (r.matchBestTimeSec !== null ? `Eng tez natija: ${r.matchBestTimeSec} soniya` : "Hali o‘ynalmagan")
   },
   {

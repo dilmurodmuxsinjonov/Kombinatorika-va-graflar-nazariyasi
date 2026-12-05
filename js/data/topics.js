@@ -1,5 +1,5 @@
 /**
- * Complete syllabus metadata, core formulas, and study notes for all 11 topics
+ * Complete syllabus metadata, core formulas, and study notes for all 15 topics
  * of "Kombinatorika va graflar nazariyasi" (TIU, 2026).
  */
 export const TOPICS = [
@@ -153,6 +153,62 @@ export const TOPICS = [
       "Kruskal: O(E log E) [DSU]   |   Prim: O(E log V) [Min-Heap]"
     ],
     keyNote: "Ethernet tarmoqlarida Spanning Tree Protocol (STP) cheksiz siklik aylanish (Broadcast Storm) oldini oladi."
+  },
+  {
+    id: 12,
+    shortTitle: "Masofa va DFS",
+    title: "Graflarda masofa va DFS (Chuqurlik bo‘yicha izlash)",
+    summary: "Masofa metrikasi, eksentrisitet, radius, diametr, markaz, DFS d/f vaqtlari va qirralar tasnifi.",
+    formulas: [
+      "Eksentrisitet, radius, diametr:  e(v) = max d(v,u),  rad = min e(v),  diam = max e(v)",
+      "Radius–diametr tengsizligi:  rad(G) ≤ diam(G) ≤ 2·rad(G)",
+      "DFS qavslar teoremasi:  [d[u], f[u]] va [d[v], f[v]] kesishmaydi yoki biri ichida",
+      "Teskari qirralar (bog‘lanishli grafda):  m − n + 1  (sikl bor ⇔ teskari qirra bor)",
+      "DFS murakkabligi (qo‘shnilik ro‘yxati):  Θ(V + E)   |   Xotira: O(V)"
+    ],
+    keyNote: "Yo‘naltirilmagan grafda DFS faqat daraxt va teskari qirralar beradi; to‘g‘ri va ko‘ndalang qirralar uchramaydi."
+  },
+  {
+    id: 13,
+    shortTitle: "BFS va eng qisqa sath",
+    title: "Sath bo‘yicha izlash (BFS) metodi",
+    summary: "Navbat (FIFO), Sₖ(s) sferalar, vaznsiz eng qisqa yo‘llar daraxti, σ(v) sanash va ikki bo‘laklilik.",
+    formulas: [
+      "Sfera va shar:  Sₖ(s) = {v : d(s,v) = k},   Bₖ(s) = ∪_{i≤k} Sᵢ(s)",
+      "Sathlar lemmasi:  {u,v} ∈ E ⇒ |d(s,u) − d(s,v)| ≤ 1",
+      "Eng qisqa yo‘llar soni:  σ(v) = ∑_{u∈N(v), d(s,u)=d(s,v)−1} σ(u)",
+      "Ikki bo‘laklilik sharti:  bir sath ichida qirra yo‘q ⇔ toq sikl yo‘q",
+      "BFS (Navbat FIFO):  O(V + E)   |   0–1 BFS (Dek):  O(V + E)"
+    ],
+    keyNote: "BFS vaznsiz graflarda aniq masofani beradi; ikki marta BFS daraxt diametrini O(V) vaqtda topadi."
+  },
+  {
+    id: 14,
+    shortTitle: "Deykstra algoritmi",
+    title: "Eng qisqa yo‘llar. Deykstra (Dijkstra) algoritmi",
+    summary: "Vaznli graflar, relaksatsiya, tarang qirralar, bulut invarianti, ustuvor navbat va A* kengaytmasi.",
+    formulas: [
+      "Uchburchak tengsizligi:  δ(s,v) ≤ δ(s,u) + w(u,v)   (Tarang qirra: tenglik)",
+      "Relaksatsiya (Relax):  d[v] > d[u] + w(u,v) ⇒ d[v] ← d[u] + w(u,v), π[v] ← u",
+      "Qo‘llanish sharti:  w(u,v) ≥ 0 (manfiy vaznsiz)  |  Manfiy vazn: Bellman–Ford O(VE)",
+      "Vaqt (Binar uyum / Heap):  O((V + E) log V)   |   Oddiy massiv: O(V²)",
+      "Fibonachchi uyumi:  O(E + V log V)   |   A* kaliti: d[v] + h(v)"
+    ],
+    keyNote: "Bulutga tortilayotgan eng kichik d[u] li uch w ≥ 0 shartida doimo aniq δ(s,u) masofaga ega bo‘ladi."
+  },
+  {
+    id: 15,
+    shortTitle: "Digraflar (Yo‘naltirilgan)",
+    title: "Yo‘naltirilgan graflarda marshrut, zanjir va sikl",
+    summary: "Digraf D=(V,A), deg⁺/deg⁻ darajalar lemmasi, (Aᵏ)ᵢⱼ marshrutlar, KBK, Eyler digrafi va turnirlar.",
+    formulas: [
+      "Darajalar lemmasi:  ∑ deg⁺(v) = ∑ deg⁻(v) = |A|",
+      "Manba: deg⁻(v) = 0   |   Quyilish (sink): deg⁺(v) = 0",
+      "Oddiy digraf maksimal yoylari:  n(n − 1)   |   Soni: 2ⁿ⁽ⁿ⁻¹⁾",
+      "Uzunligi k marshrutlar soni: (Aᵏ)ᵢⱼ   |   deg⁺(v) ≥ 1 ∀v ⇒ sikl mavjud",
+      "Eyler digrafi:  ∀v: deg⁺(v) = deg⁻(v)   |   Turnir (Redei): doim Gamilton zanjiri bor"
+    ],
+    keyNote: "Sikllarsiz digraf (DAG) topologik tartiblanadi; kuchli komponentalar (KBK) kondensatsiyasi doim DAG bo‘ladi."
   }
 ];
 

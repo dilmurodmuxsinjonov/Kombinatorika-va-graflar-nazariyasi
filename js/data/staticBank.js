@@ -1,5 +1,5 @@
 /**
- * Curated conceptual question bank (33 questions: 3 per each of the 11 topics).
+ * Curated conceptual question bank (45 questions: 3 per each of the 15 topics).
  * Complements the procedural parametric generators so theoretical theorems,
  * proofs, and IT architecture insights are tested alongside dynamic calculations.
  */
@@ -305,5 +305,157 @@ export const STATIC_BANK = [
     ],
     correctIndex: 0,
     explanation: "Ikkala ochko‘z (Greedy) algoritm ham bir xil minimal og‘irlikdagi MST topadi; Kruskal siyrak graflarda (DSU), Prim zich graflarda (Min-Heap) qulay."
+  },
+
+  // Topic 12: Masofa va DFS
+  {
+    signature: "s_t12_1", topicId: 12, difficulty: "easy", type: "concept",
+    prompt: "Yo‘naltirilmagan grafda DFS bajarilganda qaysi turdagi qirralar umuman uchramaydi?",
+    options: [
+      "To‘g‘ri (forward) va ko‘ndalang (cross) qirralar",
+      "Daraxt (tree) qirralari",
+      "Teskari (back) qirralar",
+      "Ko‘prik (bridge) qirralar"
+    ],
+    correctIndex: 0,
+    explanation: "Yo‘naltirilmagan grafda DFS har bir qirrani yo daraxt qirrasi (yangi oq uchga), yo teskari qirra (ajdodga qaytuvchi) sifatida tasniflaydi."
+  },
+  {
+    signature: "s_t12_2", topicId: 12, difficulty: "medium", type: "concept",
+    prompt: "Har qanday bog‘lanishli grafning radiusi rad(G) va diametri diam(G) orasidagi fundamental tengsizlik qaysi?",
+    options: [
+      "rad(G) ≤ diam(G) ≤ 2·rad(G)",
+      "diam(G) = 2·rad(G) doimo o‘rinli",
+      "rad(G) ≤ diam(G) ≤ rad(G) + 1",
+      "diam(G) ≤ rad(G)"
+    ],
+    correctIndex: 0,
+    explanation: "Markaziy c ∈ Z(G) uch orqali uchburchak tengsizligini qo‘llasak, d(u,v) ≤ d(u,c) + d(c,v) ≤ 2·e(c) = 2·rad(G) kelib chiqadi."
+  },
+  {
+    signature: "s_t12_3", topicId: 12, difficulty: "medium", type: "concept",
+    prompt: "Nima uchun chuqur (masalan, 10⁶ uchli yo‘l) graflarda rekursiv DFS o‘rniga stek (LIFO) asosidagi iterativ DFS afzal?",
+    options: [
+      "Chaqiriqlar steki toshib ketishi (RecursionError / Stack Overflow) oldini olish uchun",
+      "Iterativ DFS vaqt murakkabligini O(V + E) dan O(log V) ga tushirgani uchun",
+      "Iterativ DFS eng qisqa yo‘lni ham qo‘shimcha navbatsiz topgani uchun",
+      "Rekursiv DFS teskari qirralarni topa olmagani uchun"
+    ],
+    correctIndex: 0,
+    explanation: "Rekursiv DFS da stek chuqurligi O(V) ga yetib, standart ~1000 rekursiya limitidan oshib ketishi mumkin; ikkala variant ham Θ(V + E) vaqtda ishlaydi."
+  },
+
+  // Topic 13: BFS metodi
+  {
+    signature: "s_t13_1", topicId: 13, difficulty: "easy", type: "concept",
+    prompt: "BFS dan foydalanib grafning ikki bo‘lakli (bipartite) ekanini qanday aniqlash mumkin?",
+    options: [
+      "Bir sath ichidagi ikki uchni tutashtiruvchi qirra uchramasa — toq sikl yo‘q va graf ikki bo‘lakli",
+      "Agar DFS daraxtida kamida bitta teskari qirra topilsa — graf ikki bo‘lakli",
+      "Barcha qirralar soni tugunlar sonidan kichik bo‘lsagina ikki bo‘lakli bo‘ladi",
+      "Har doim oxirgi sathdagi uchlar soni juft bo‘lishi shart"
+    ],
+    correctIndex: 0,
+    explanation: "Sath juftligi bo‘yicha 2 rangga bo‘yashda faqat bir sath ichidagi qirra to‘qnashuv beradi — bu esa grafda toq uzunlikdagi sikl borligini isbotlaydi."
+  },
+  {
+    signature: "s_t13_2", topicId: 13, difficulty: "medium", type: "concept",
+    prompt: "Vaznlari faqat 0 yoki 1 bo‘lgan grafda eng qisqa yo‘lni O(V + E) vaqtda topish uchun 0–1 BFS qaysi ma’lumotlar tuzilmasidan foydalanadi?",
+    options: [
+      "Ikki uchli navbat — Dek (deque): 0-qirralar boshiga, 1-qirralar oxiriga qo‘yiladi",
+      "Oddiy stek (LIFO): barcha qirralar boshiga qo‘yiladi",
+      "Fibonachchi uyumi — O(E + V log V)",
+      "Uchlik qidiruv daraxti — O(V²)"
+    ],
+    correctIndex: 0,
+    explanation: "0-vaznli o‘tish masofani o‘zgartirmagani uchun dek boshiga, 1-vaznli o‘tish esa dek oxiriga qo‘yilib ustuvorlik logaritmik uyumsiz O(V+E) da saqlanadi."
+  },
+  {
+    signature: "s_t13_3", topicId: 13, difficulty: "easy", type: "concept",
+    prompt: "BFS va DFS algoritmlarining asosiy algoritmik farqi nimada?",
+    options: [
+      "BFS navbat (FIFO) dan foydalanib qatlam-qatlam kengayadi va vaznsiz eng qisqa yo‘lni topadi; DFS stek (LIFO) bilan chuqurga kiradi",
+      "BFS faqat daraxtlarda, DFS esa faqat siklli graflarda ishlaydi",
+      "BFS ning vaqt murakkabligi O(V²), DFS niki esa O(V)",
+      "DFS vaznsiz eng qisqa yo‘lni doimo kafolatlaydi"
+    ],
+    correctIndex: 0,
+    explanation: "Ikkala o‘tish ham Θ(V + E) vaqtda ishlaydi, ammo FIFO navbat tufayli BFS masofalarni sfera Sₖ(s) tartibida aniq ochadi."
+  },
+
+  // Topic 14: Deykstra algoritmi
+  {
+    signature: "s_t14_1", topicId: 14, difficulty: "easy", type: "concept",
+    prompt: "Nima uchun Deykstra algoritmi manfiy vaznli qirralari bor grafda noto‘g‘ri ishlashi mumkin?",
+    options: [
+      "Bulutga kiritilgan uchning masofasi yakuniy hisoblanadi; manfiy qirra esa keyinchalik tashqaridan arzonroq yo‘l berib bulut lemmasini buzadi",
+      "Manfiy sonlarni binar uyum (Min-Heap) da saqlab bo‘lmagani uchun",
+      "Qo‘shnilik matritsasiga manfiy son yozish taqiqlanganligi uchun",
+      "Relaksatsiya amali faqat butun musbat sonlarda ishlagani uchun"
+    ],
+    correctIndex: 0,
+    explanation: "w ≥ 0 bo‘lgandagina bulut tashqarisidan ichkariga qaytadigan yo‘l uzunligi kamaymasligi (δ(s,y) ≤ δ(s,u)) kafolatlanadi."
+  },
+  {
+    signature: "s_t14_2", topicId: 14, difficulty: "medium", type: "concept",
+    prompt: "Siyrak (m ∼ n) yo‘l tarmoqlarida binar uyum (Min-Heap) yordamida amalga oshirilgan Deykstra algoritmining vaqt murakkabligi qancha?",
+    options: [
+      "O((n + m) log n)",
+      "O(n³)",
+      "O(n + m)",
+      "O(n² · m)"
+    ],
+    correctIndex: 0,
+    explanation: "Har bir Extract-Min va Decrease-Key (yoki lazy deletion bilan push) O(log n) vaqt olgani uchun jami murakkablik O((n + m) log n); oddiy massivda esa O(n²)."
+  },
+  {
+    signature: "s_t14_3", topicId: 14, difficulty: "hard", type: "concept",
+    prompt: "Aloqa tarmog‘ida har bir qirra pₑ ∈ (0, 1] ishonchlilikka ega bo‘lsa, ∏ pₑ ni maksimallashtiruvchi eng ishonchli yo‘lni Deykstra bilan topish uchun qanday vazn qo‘yiladi?",
+    options: [
+      "wₑ = −ln(pₑ) ≥ 0 — ko‘paytmani maksimallashtirish musbat yig‘indini minimallashtirishga aylanadi",
+      "wₑ = pₑ — eng kichik ehtimolliklar yig‘indisi",
+      "wₑ = 1 − pₑ — to‘liq ehtimollar ko‘paytmasiga ekvivalent",
+      "wₑ = −pₑ — manfiy vazn sifatida"
+    ],
+    correctIndex: 0,
+    explanation: "0 < pₑ ≤ 1 bo‘lganda −ln(pₑ) ≥ 0 bo‘ladi va max ∏ pₑ ⇔ min ∑ (−ln pₑ) bo‘lgani uchun standart Deykstra aniq ishlaydi."
+  },
+
+  // Topic 15: Digraflar
+  {
+    signature: "s_t15_1", topicId: 15, difficulty: "easy", type: "concept",
+    prompt: "Sikllarsiz yo‘naltirilgan graf (DAG) haqidagi qaysi tasdiq har doim to‘g‘ri?",
+    options: [
+      "Kamida bitta manba (deg⁻ = 0), kamida bitta quyilish (deg⁺ = 0) bor va tugunlarni topologik tartiblash mumkin",
+      "Barcha tugunlarida deg⁺(v) ≥ 1 bajariladi",
+      "DAG ning kondensatsiyasi kamida bitta 2-siklga ega",
+      "DAG da istalgan ikki tugun o‘zaro kuchli bog‘langan"
+    ],
+    correctIndex: 0,
+    explanation: "Agar barcha tugunlarda deg⁺ ≥ 1 bo‘lganida sikl hosil bo‘lar edi (Sikl lemmasi). Demak DAG da albatta quyilish va manba mavjud va topologik tartiblanadi."
+  },
+  {
+    signature: "s_t15_2", topicId: 15, difficulty: "medium", type: "concept",
+    prompt: "Redei teoremasiga (1934) ko‘ra, har qanday turnir digrafida (har bir juftlik orasida aynan 1 ta yo‘naltirilgan yoy) nima doim mavjud?",
+    options: [
+      "Barcha tugunlardan bir martadan o‘tuvchi Gamilton zanjiri",
+      "Barcha yoylardan o‘tuvchi yopiq Eyler sikli",
+      "Kamida bitta manba va bitta quyilish",
+      "Tugunlar orasida kuchli bog‘lanishlilik"
+    ],
+    correctIndex: 0,
+    explanation: "Turnir kuchli bog‘langan bo‘lmasligi mumkin, lekin Redei teoremasi isbotlaganidek har bir turnirda albatta yo‘naltirilgan Gamilton zanjiri mavjud."
+  },
+  {
+    signature: "s_t15_3", topicId: 15, difficulty: "medium", type: "concept",
+    prompt: "Digrafda Kuchli Bog‘lanishli Komponentalarni (KBK) bitta tugunga siqib hosil qilingan kondensatsiya grafi qanday tuzilishga ega?",
+    options: [
+      "Doimo sikllarsiz yo‘naltirilgan graf — DAG",
+      "Doimo to‘liq turnir",
+      "Doimo Eyler sikliga ega multidigraf",
+      "Doimo yo‘naltirilmagan daraxt"
+    ],
+    correctIndex: 0,
+    explanation: "Agar kondensatsiyada C₁ → C₂ → ... → C₁ sikl bo‘lganida edi, u holda bu KBK lar barcha tugunlari o‘zaro erishiladigan bitta kattaroq KBK ga birlashib ketgan bo‘lar edi."
   }
 ];
