@@ -1,5 +1,5 @@
 /**
- * Formula & Notes Reference View: Searchable cheat sheet for all 11 topics.
+ * Formula & Notes Reference View: Searchable cheat sheet for all syllabus topics.
  */
 import { TOPICS } from "../data/topics.js";
 import { icon } from "../icons.js";
@@ -66,11 +66,11 @@ export function renderNotesView(container, { onDrillTopic }) {
     <header class="page-header">
       <div>
         <h1 class="page-title">Formulalar va qisqa konspekt</h1>
-        <p class="page-subtitle">11 ta mavzuning asosiy formulalari, teoremalari va tezkor eslatmalari.</p>
+        <p class="page-subtitle">${TOPICS.length} ta mavzuning asosiy formulalari, teoremalari va tezkor eslatmalari.</p>
       </div>
       <div class="field-group" style="min-width: 260px;">
         <label class="sr-only" for="notes-search">Formula yoki mavzu qidirish</label>
-        <input type="search" id="notes-search" class="text-input" placeholder="Masalan: Eyler, Kruskal, Cₙᵏ, Binet..." />
+        <input type="search" id="notes-search" class="text-input" placeholder="Masalan: Eyler, BFS, Deykstra, Digraf, Kruskal..." />
       </div>
     </header>
     <div id="notes-list"></div>

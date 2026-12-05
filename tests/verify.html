@@ -16,13 +16,16 @@
   <pre id="log"></pre>
 
   <script type="module">
+    import { TOPICS } from "../js/data/topics.js";
     import {
       factorial, nPr, nCr, multinomial, fibonacci,
-      computeMSTKruskal, hasCycle, isGraphConnected
+      computeMSTKruskal, hasCycle, isGraphConnected,
+      computeBFSDistances, computeDFSTraversal, computeMetricStats, computeDijkstra
     } from "../js/engine/mathUtils.js";
     import { GENERATORS_BY_TOPIC } from "../js/engine/generators.js";
     import { STATIC_BANK } from "../js/data/staticBank.js";
     import { buildQuizSet } from "../js/engine/questionFactory.js";
+    import { MATCH_POOL } from "../js/games/formulaMatchGame.js";
 
     const logs = [];
     let passed = 0;
@@ -61,10 +64,45 @@
     assert(hasCycle(3, [{ u: 0, v: 1 }, { u: 1, v: 2 }]) === false, "hasCycle false for path tree");
     assert(isGraphConnected(4, [{ u: 0, v: 1 }, { u: 2, v: 3 }]) === false, "isGraphConnected detects disconnected forest");
 
-    // 2. All 33 Procedural Generators across 11 topics (660 stress runs)
+    // 1b. Lecture 12-14 Exact Algorithm Verifications
+    // Lecture 12 & 13 G2 graph: 0:A, 1:B, 2:C, 3:D, 4:E, 5:F, 6:G, 7:H
+    const g2Edges = [
+      { u: 0, v: 1 }, { u: 0, v: 2 },
+      { u: 1, v: 3 }, { u: 1, v: 4 },
+      { u: 2, v: 5 },
+      { u: 3, v: 7 },
+      { u: 4, v: 5 },
+      { u: 5, v: 6 }
+    ];
+    const dfsRes = computeDFSTraversal(8, g2Edges, 0, false);
+    assert(
+      dfsRes.order.join(",") === "0,1,3,7,4,5,2,6" && dfsRes.entry[0] === 1 && dfsRes.exit[0] === 16 && dfsRes.exit[2] === 10,
+      "Lecture 12 DFS on G2 matches exact order [A,B,D,H,E,F,C,G] & f[A]=16, f[C]=10"
+    );
+    const bfsRes = computeBFSDistances(8, g2Edges, 0, false);
+    assert(bfsRes.dist[6] === 3 && bfsRes.isBipartiteComponent === false, "Lecture 13 BFS on G2 computes d(A,G)=3 and detects odd cycle");
+
+    const c4Metrics = computeMetricStats(4, [{ u: 0, v: 1 }, { u: 1, v: 2 }, { u: 2, v: 3 }, { u: 3, v: 0 }]);
+    assert(c4Metrics.radius === 2 && c4Metrics.diameter === 2, "C4 cycle radius=2, diameter=2");
+
+    // Lecture 14 Dijkstra reference graph: 0:s, 1:a, 2:b, 3:c, 4:d, 5:t -> d[t]=12, order=s,b,a,c,d,t
+    const dijEdges = [
+      { u: 0, v: 1, w: 4 }, { u: 0, v: 2, w: 2 }, { u: 1, v: 2, w: 1 },
+      { u: 1, v: 3, w: 5 }, { u: 2, v: 3, w: 8 }, { u: 2, v: 4, w: 10 },
+      { u: 3, v: 4, w: 2 }, { u: 3, v: 5, w: 6 }, { u: 4, v: 5, w: 2 }
+    ];
+    const dijRes = computeDijkstra(6, dijEdges, 0, false);
+    assert(
+      dijRes.dist[5] === 12 && dijRes.cloudOrder.join(",") === "0,2,1,3,4,5",
+      "Lecture 14 Dijkstra reference graph yields d[t]=12 and cloud order s,b,a,c,d,t"
+    );
+
+    // 2. All Procedural Generators across all topics (20 stress runs each)
+    const topicCount = TOPICS.length;
     let totalGenerated = 0;
     let genErrors = 0;
-    for (let t = 1; t <= 11; t += 1) {
+    for (const tObj of TOPICS) {
+      const t = tObj.id;
       const gens = GENERATORS_BY_TOPIC[t];
       assert(Array.isArray(gens) && gens.length === 3, `Topic ${t} has 3 procedural generators`);
       for (const fn of gens) {
@@ -88,23 +126,27 @@
     }
     assert(genErrors === 0, `All ${totalGenerated} procedural questions passed integrity checks (errors=${genErrors})`);
 
-    // 3. Static Conceptual Bank checks
+    // 3. Static Conceptual Bank & Formula Match Pool checks
     const staticSigs = new Set(STATIC_BANK.map((q) => q.signature));
-    assert(STATIC_BANK.length === 33 && staticSigs.size === 33, "Static bank has 33 unique questions");
+    const expectedStatic = topicCount * 3;
+    assert(STATIC_BANK.length === expectedStatic && staticSigs.size === expectedStatic, `Static bank has ${expectedStatic} unique questions`);
     const staticTopics = new Set(STATIC_BANK.map((q) => q.topicId));
-    assert(staticTopics.size === 11, "Static bank covers all 11 topics");
+    assert(staticTopics.size === topicCount, `Static bank covers all ${topicCount} topics`);
+    const matchIds = new Set(MATCH_POOL.map((m) => m.id));
+    assert(MATCH_POOL.length === 24 && matchIds.size === 24, "Formula Match pool has 24 unique pairs");
 
     // 4. Non-repeating quiz generation & cross-session freshness
-    const quiz1 = buildQuizSet({ count: 22 });
+    const fullCount = topicCount * 2;
+    const quiz1 = buildQuizSet({ count: fullCount });
     const sigs1 = new Set(quiz1.map((q) => q.signature));
     const topics1 = new Set(quiz1.map((q) => q.topicId));
-    assert(quiz1.length === 22 && sigs1.size === 22, "22-question quiz has 100% unique signatures");
-    assert(topics1.size === 11, "22-question quiz covers all 11 topics");
+    assert(quiz1.length === fullCount && sigs1.size === fullCount, `${fullCount}-question quiz has 100% unique signatures`);
+    assert(topics1.size === topicCount, `${fullCount}-question quiz covers all ${topicCount} topics`);
 
-    const quiz2 = buildQuizSet({ count: 15, recentSignatures: [...sigs1] });
+    const quiz2 = buildQuizSet({ count: topicCount, recentSignatures: [...sigs1] });
     const sigs2 = new Set(quiz2.map((q) => q.signature));
     const overlap = [...sigs2].filter((s) => sigs1.has(s)).length;
-    assert(sigs2.size === 15 && overlap === 0, `Consecutive 15-question quiz has 0 overlap with previous 22-question quiz (overlap=${overlap})`);
+    assert(sigs2.size === topicCount && overlap === 0, `Consecutive ${topicCount}-question quiz has 0 overlap with previous ${fullCount}-question quiz (overlap=${overlap})`);
 
     const statusEl = document.getElementById("status");
     statusEl.innerHTML = failed === 0

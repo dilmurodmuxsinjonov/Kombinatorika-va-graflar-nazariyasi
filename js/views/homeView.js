@@ -1,16 +1,22 @@
 /**
- * Home View: Asymmetric quick-start quiz configurator + 11-topic mastery map.
+ * Home View: Asymmetric quick-start quiz configurator + dynamic topic mastery map.
  */
 import { TOPICS } from "../data/topics.js";
+import { GENERATORS_BY_TOPIC } from "../engine/generators.js";
+import { STATIC_BANK } from "../data/staticBank.js";
 import { icon } from "../icons.js";
 
 export function renderHomeView(container, { appState, onStartQuiz, onOpenGame, onOpenNotes }) {
+  const topicCount = TOPICS.length;
+  const genCount = Object.values(GENERATORS_BY_TOPIC).reduce((acc, arr) => acc + arr.length, 0);
+  const staticCount = STATIC_BANK.length;
+
   container.innerHTML = `
     <header class="page-header">
       <div>
         <h1 class="page-title">Kombinatorika va graflar nazariyasi</h1>
         <p class="page-subtitle">
-          11 ta ma’ruza asosida har safar yangi parametrlar bilan tuziladigan takrorlanmas testlar hamda interaktiv graf o‘yinlari.
+          ${topicCount} ta ma’ruza asosida har safar yangi parametrlar bilan tuziladigan takrorlanmas testlar hamda interaktiv graf o‘yinlari.
         </p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -23,16 +29,16 @@ export function renderHomeView(container, { appState, onStartQuiz, onOpenGame, o
       <div class="panel">
         <h2 class="panel-heading">Shaxsiy test generatsiya qilish</h2>
         <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:16px;">
-          33 ta parametrik generator va 33 ta nazariy savollar bazasidan har safar yangi, takrorlanmaydigan test to‘plami tuziladi.
+          ${genCount} ta parametrik generator va ${staticCount} ta nazariy savollar bazasidan har safar yangi, takrorlanmaydigan test to‘plami tuziladi.
         </p>
         <form id="quiz-config-form" style="display:grid; gap:14px;">
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
             <div class="field-group">
               <label class="field-label" for="cfg-topic">Mavzu tanlovi</label>
               <select class="select-control" id="cfg-topic">
-                <option value="all">Barcha 11 ta mavzu (aralash)</option>
+                <option value="all">Barcha ${topicCount} ta mavzu (aralash)</option>
                 <option value="comb">1–7-mavzular: Kombinatorika</option>
-                <option value="graphs">8–11-mavzular: Graflar va Daraxtlar</option>
+                <option value="graphs">8–${topicCount}-mavzular: Graflar, Daraxtlar va Algoritmlar</option>
                 ${TOPICS.map((t) => `<option value="${t.id}">${t.id}-mavzu: ${t.shortTitle}</option>`).join("")}
               </select>
             </div>
@@ -41,8 +47,8 @@ export function renderHomeView(container, { appState, onStartQuiz, onOpenGame, o
               <select class="select-control" id="cfg-count">
                 <option value="5">5 ta savol (qisqa)</option>
                 <option value="10" selected>10 ta savol (standart)</option>
-                <option value="15">15 ta savol (keng)</option>
-                <option value="22">22 ta savol (barcha mavzu ×2)</option>
+                <option value="${topicCount}">${topicCount} ta savol (har mavzu ×1)</option>
+                <option value="${topicCount * 2}">${topicCount * 2} ta savol (barcha mavzu ×2)</option>
               </select>
             </div>
             <div class="field-group">
@@ -94,9 +100,9 @@ export function renderHomeView(container, { appState, onStartQuiz, onOpenGame, o
       </div>
     </section>
 
-    <section aria-label="11 ta mavzu ro‘yxati">
+    <section aria-label="${topicCount} ta mavzu ro‘yxati">
       <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px;">
-        <h2 style="font-size:1.15rem; font-weight:700; letter-spacing:-0.015em;">11 ta mavzu bo‘yicha mashq xaritasi</h2>
+        <h2 style="font-size:1.15rem; font-weight:700; letter-spacing:-0.015em;">${topicCount} ta mavzu bo‘yicha mashq xaritasi</h2>
         <span class="mono" style="font-size:0.8rem; color:var(--ink-muted);">Har mavzuda dinamik generator + nazariy savollar</span>
       </div>
 
@@ -151,8 +157,8 @@ export function renderHomeView(container, { appState, onStartQuiz, onOpenGame, o
     const difficulty = container.querySelector("#cfg-diff").value;
     let topicIds;
     if (rawTopic === "all") topicIds = TOPICS.map((t) => t.id);
-    else if (rawTopic === "comb") topicIds = [1, 2, 3, 4, 5, 6, 7];
-    else if (rawTopic === "graphs") topicIds = [8, 9, 10, 11];
+    else if (rawTopic === "comb") topicIds = TOPICS.filter((t) => t.id <= 7).map((t) => t.id);
+    else if (rawTopic === "graphs") topicIds = TOPICS.filter((t) => t.id >= 8).map((t) => t.id);
     else topicIds = [Number(rawTopic)];
     onStartQuiz({ topicIds, count, difficulty, mode: selectedMode });
   });

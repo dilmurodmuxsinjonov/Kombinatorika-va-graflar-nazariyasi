@@ -1,12 +1,12 @@
 /**
  * Game 2: Formula Ovchisi — Timed Matching Game.
- * Dynamically samples 6 distinct scenario-to-formula pairs from an 18-pair bank
- * spanning all 11 topics so every round presents a fresh matching board.
+ * Dynamically samples 6 distinct scenario-to-formula pairs from a 24-pair bank
+ * spanning all 15 topics so every round presents a fresh matching board.
  */
 import { sampleUnique, shuffle } from "../engine/mathUtils.js";
 import { icon } from "../icons.js";
 
-const MATCH_POOL = [
+export const MATCH_POOL = [
   { id: "m1", topic: "1-mavzu", scenario: "Ikkala to‘plamga ham tegishli umumiy elementlar", formula: "A ∩ B" },
   { id: "m2", topic: "1-mavzu", scenario: "Ikki to‘plam birlashmasi elementlari soni", formula: "|A| + |B| − |A ∩ B|" },
   { id: "m3", topic: "2-mavzu", scenario: "“A YOKI B” mustaqil tanlov usullari soni", formula: "m + n" },
@@ -25,6 +25,12 @@ const MATCH_POOL = [
   { id: "m16", topic: "10-mavzu", scenario: "Graflarni biriktirish (G₁ + G₂) qirralar soni", formula: "|E₁| + |E₂| + |V₁|·|V₂|" },
   { id: "m17", topic: "11-mavzu", scenario: "n ta raqamlangan tugun ustidagi daraxtlar (Keli)", formula: "Tₙ = nⁿ⁻²" },
   { id: "m18", topic: "11-mavzu", scenario: "Grafni ostov daraxtga keltirish uchun xordalar soni", formula: "ν(G) = |E| − |V| + 1" },
+  { id: "m19", topic: "12-mavzu", scenario: "Graf diametri va radiusi orasidagi universal chegara", formula: "rad(G) ≤ diam(G) ≤ 2·rad(G)" },
+  { id: "m20", topic: "12-mavzu", scenario: "Bog‘lanishli graf DFS o‘rmonidagi teskari qirralar soni", formula: "m − n + 1" },
+  { id: "m21", topic: "13-mavzu", scenario: "BFS sathlarida qo‘shni uchlar masofa farqi", formula: "|d(s, u) − d(s, v)| ≤ 1" },
+  { id: "m22", topic: "13-mavzu", scenario: "Vaznsiz grafda BFS bir sathida qirra yo‘qligi sharti", formula: "Ikki bo‘lakli (toq siklsiz)" },
+  { id: "m23", topic: "14-mavzu", scenario: "Deykstra algoritmi (Binar uyum) vaqt murakkabligi", formula: "O((V + E) log V)   [w ≥ 0]" },
+  { id: "m24", topic: "15-mavzu", scenario: "Digrafda kirish va chiqish darajalari lemmasi", formula: "Σ deg⁺(v) = Σ deg⁻(v) = |A|" },
 ];
 
 export function mountFormulaMatchGame(container, { appState, onRecord, onBack, onToast }) {
@@ -124,7 +130,7 @@ export function mountFormulaMatchGame(container, { appState, onRecord, onBack, o
             <h2 class="panel-heading" style="color: var(--ok);">Ajoyib! Barcha 6 ta formula to‘g‘ri moslashtirildi</h2>
             <p style="font-size: 0.92rem; color: var(--ink-primary); margin-bottom: 12px;">
               Vaqt: <strong class="mono">${elapsedSec}s</strong> • Xatolar: <strong class="mono">${mistakes}</strong>.
-              Har safar 18 talik bazadan 6 ta yangi juftlik tasodifiy tanlanadi.
+              Har safar ${MATCH_POOL.length} talik bazadan 6 ta yangi juftlik tasodifiy tanlanadi.
             </p>
             <button type="button" class="btn btn-primary" id="match-next-round">${icon("play")} Keyingi yangi partiya</button>
           </div>

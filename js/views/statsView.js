@@ -75,7 +75,7 @@ export function renderStatsView(container, { appState, onDrillTopic, onReset, on
           </div>
         ` : ""}
 
-        <h2 class="panel-heading">11 ta mavzu kesimida natijalar</h2>
+        <h2 class="panel-heading">${TOPICS.length} ta mavzu kesimida natijalar</h2>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
